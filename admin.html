@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | A+ Dental Clinic & Implant Centre</title>
+  
+  <!-- Browser Tab Favicon Logo -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="shortcut icon" href="assets/logo.png">
+
+  <!-- FontAwesome Icons & Custom Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    body {
+      background: #f1f5f9;
+    }
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    .admin-sidebar {
+      background: var(--secondary);
+      color: white;
+      padding: 2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .admin-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .admin-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .admin-menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      color: #94a3b8;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: left;
+      transition: var(--transition);
+    }
+    .admin-menu-btn.active, .admin-menu-btn:hover {
+      background: rgba(13, 148, 136, 0.2);
+      color: #38bdf8;
+    }
+    .admin-main {
+      padding: 2rem 2.5rem;
+      min-width: 0;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      background: white;
+      padding: 1.25rem 2rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-card {
+      background: white;
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+      border: 1px solid #e2e8f0;
+    }
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .admin-stat-box {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      border: 1px solid #e2e8f0;
+    }
+    .admin-stat-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .admin-stat-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--secondary);
+    }
+    .admin-stat-title {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    
+    /* Login Modal Overlay */
+    .pin-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-box {
+      background: white;
+      padding: 2.5rem;
+      border-radius: var(--radius-lg);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    
+    /* General Modals Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(5px);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-box {
+      background: white;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: modalSlideIn 0.3s ease-out;
+      box-sizing: border-box;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      z-index: 10;
+      transition: color 0.2s;
+    }
+    .modal-close-btn:hover {
+      color: #be123c;
+    }
+    @keyframes modalSlideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .table-responsive {
+      overflow-x: auto;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .admin-table th, .admin-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+    }
+    .admin-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    
+    /* Responsive Styling for Mobile Devices */
+    .admin-mobile-header {
+      display: none;
+      background: #0f172a !important;
+      color: white;
+      padding: 0.55rem 1rem !important;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1500;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    .mobile-menu-toggle {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 1.35rem;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1900;
+    }
+    
+
+    
+    .table-responsive::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-responsive::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .table-responsive::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .admin-table th, .admin-table td {
+      white-space: nowrap;
+    }
+    
+    @media (max-width: 1024px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+        max-width: 100%;
+        width: 100%;
+      }
+      .admin-mobile-header {
+        display: flex;
+      }
+      .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: -280px;
+        bottom: 0;
+        width: 280px;
+        z-index: 2000;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 10px 0 25px rgba(0,0,0,0.15);
+      }
+      .admin-sidebar.open {
+        left: 0;
+      }
+      .sidebar-overlay.active {
+        display: block;
+      }
+      .admin-main {
+        padding: 1.25rem 1rem;
+        min-width: 0; /* Prevents children from pushing layout wider than viewport */
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .admin-header {
+        display: none !important;
+      }
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+      .admin-stat-box {
+        padding: 1rem;
+        gap: 0.75rem;
+      }
+      .admin-stat-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 1.2rem;
+      }
+      .admin-stat-num {
+        font-size: 1.4rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr !important;
+        gap: 0.85rem !important;
+      }
+      .admin-card {
+        padding: 1.25rem 1rem;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+      }
+      .admin-card h3 {
+        font-size: 1.15rem !important;
+      }
+      .admin-card p {
+        font-size: 0.82rem !important;
+      }
+      .admin-table th, .admin-table td {
+        padding: 0.75rem 0.65rem;
+        font-size: 0.82rem;
+      }
+      .pin-box {
+        padding: 2rem 1.5rem !important;
+        max-width: 90% !important;
+      }
+      /* Compact stacked stats boxes on mobile */
+      .admin-stat-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem !important;
+        padding: 1rem 0.85rem !important;
+      }
+      .admin-stat-icon {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .admin-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+</head>
+<body>
+
+  <!-- Secure Authentication Login Modal (Requires Super Admin Login) -->
+  <div class="pin-modal-overlay" id="pinModal">
+    <div class="pin-box" style="max-width: 440px;">
+      <img src="assets/logo.png" style="width: 70px; height: 70px; object-fit: contain; border-radius: 50%; background: #ffffff; padding: 4px; border: 3px solid var(--primary); margin: 0 auto 0.75rem auto; display: block; box-shadow: 0 4px 15px rgba(0,0,0,0.15);" alt="A Plus Dental Logo">
+      <div style="font-weight: 800; font-size: 1.2rem; color: var(--secondary); font-family: 'Outfit', sans-serif;">A+ DENTAL CLINIC</div>
+      <div style="font-size: 0.75rem; color: var(--primary); font-weight: 700; font-family: 'Outfit', sans-serif; margin-bottom: 1rem;">SUPER ADMIN PORTAL</div>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Enter Super Admin credentials to unlock management portal.</p>
+
+      <form id="pinForm" onsubmit="window.handleAdminLoginSubmit(event); return false;">
+        <div class="form-group" style="margin-bottom: 0.85rem; text-align: left;">
+          <label class="form-label" style="font-size: 0.78rem; font-weight: 700;"><i class="fa-solid fa-user-shield" style="color: var(--primary);"></i> Super Admin Email</label>
+          <input type="email" id="loginUsername" class="form-input" placeholder="admin@aplusclinic.com" required autocomplete="username">
+        </div>
+        <div class="form-group" style="margin-bottom: 1.25rem; text-align: left;" id="loginPasswordGroup">
+          <label class="form-label" style="font-size: 0.78rem; font-weight: 700;"><i class="fa-solid fa-key" style="color: var(--primary);"></i> Super Admin Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fa-solid fa-shield-halved"></i> Secure Super Admin Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Layout -->
+  <div class="admin-layout" id="adminDashboardLayout" style="display: none;">
+    
+    <!-- Mobile Navigation Top Bar -->
+    <div class="admin-mobile-header">
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <button class="mobile-menu-toggle" id="mobileMenuOpen"><i class="fa-solid fa-bars"></i></button>
+        <span id="mobileTabTitle" style="font-weight: 800; font-size: 0.85rem; font-family: 'Outfit', sans-serif; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;">Dashboard Overview</span>
+      </div>
+      <a href="index.html" class="btn btn-primary" style="padding: 0.35rem 0.65rem; font-size: 0.72rem; border-radius: var(--radius-sm);" target="_blank"><i class="fa-solid fa-square-arrow-up-right"></i> Live Site</a>
+    </div>
+
+    <!-- Sidebar Overlay for Mobile Toggle -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Admin Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <div>
+        <div class="admin-brand">
+          <img src="assets/logo.png" style="width: 48px; height: 48px; object-fit: contain; border-radius: 50%; background: #ffffff; padding: 3px; border: 2px solid #38bdf8; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.3);" alt="A Plus Dental Logo">
+          <div>
+            <div style="font-weight: 800; font-size: 1.05rem; color: white; font-family: 'Outfit', sans-serif;">A+ DENTAL CLINIC</div>
+            <div style="font-size: 0.68rem; color: var(--primary-light); font-weight: 700; font-family: 'Outfit', sans-serif;">& IMPLANT CENTRE</div>
+          </div>
+        </div>
+
+        <ul class="admin-menu" id="adminMenuContainer">
+          <li>
+            <button class="admin-menu-btn active" onclick="switchAdminTab('dashboard', this)">
+              <i class="fa-solid fa-chart-pie"></i> Dashboard Stats
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('appointments', this)">
+              <i class="fa-solid fa-calendar-check"></i> Patient Leads
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('treatments', this)">
+              <i class="fa-solid fa-tooth"></i> Treatments / Services
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('doctors', this)">
+              <i class="fa-solid fa-user-doctor"></i> Doctor Team
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('gallery', this)">
+              <i class="fa-solid fa-images"></i> Clinic Photos
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('blogs', this)">
+              <i class="fa-solid fa-newspaper"></i> Dental Blogs
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('reviews', this)">
+              <i class="fa-solid fa-star"></i> Patient Reviews
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('services_ticker', this)">
+              <i class="fa-solid fa-arrows-left-right"></i> Services Ticker
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('website_images', this)">
+              <i class="fa-solid fa-image"></i> Website Images
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('seo_settings', this)">
+              <i class="fa-solid fa-magnifying-glass"></i> SEO & Meta Data
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('patients', this)">
+              <i class="fa-solid fa-hospital-user"></i> Patient Management
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('billing', this)">
+              <i class="fa-solid fa-file-invoice-dollar"></i> Billing & Invoice
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('users-roles', this)">
+              <i class="fa-solid fa-users-gear"></i> Admin Users
+            </button>
+          </li>
+          <li>
+            <button class="admin-menu-btn" onclick="switchAdminTab('audit-logs', this)">
+              <i class="fa-solid fa-file-shield"></i> Security Audit Logs
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <a href="index.html" class="btn btn-outline" style="width: 100%; border-color: rgba(255,255,255,0.2); color: white; margin-bottom: 0.75rem;">
+          <i class="fa-solid fa-globe"></i> View Website
+        </a>
+        <button onclick="lockAdmin()" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem; background: #be123c;">
+          <i class="fa-solid fa-lock"></i> Lock Admin
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      
+      <!-- Top Bar -->
+      <div class="admin-header">
+        <div>
+          <h2 style="font-size: 1.5rem; color: var(--secondary);" id="tabTitle">Dashboard Overview</h2>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">Manage clinic services, photos, blogs, reviews, and real-time patient leads.</p>
+        </div>
+        <a href="index.html" target="_blank" class="btn btn-primary"><i class="fa-solid fa-external-link"></i> Live Site Preview</a>
+      </div>
+
+      <!-- Tab 1: Dashboard Stats -->
+      <div id="tab-dashboard" class="admin-tab-content">
+        
+        <!-- 1. Admin Dashboard Panel -->
+        <div id="adminRoleDashboard">
+          <div class="admin-stats-grid">
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-users"></i></div>
+              <div>
+                <div class="admin-stat-num" id="statAppointments">0</div>
+                <div class="admin-stat-title">Patient Appointments</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-tooth"></i></div>
+              <div>
+                <div class="admin-stat-num" id="statTreatments">0</div>
+                <div class="admin-stat-title">Active Treatments</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-user-doctor"></i></div>
+              <div>
+                <div class="admin-stat-num" id="statDoctors">0</div>
+                <div class="admin-stat-title">Doctors On Staff</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-newspaper"></i></div>
+              <div>
+                <div class="admin-stat-num" id="statBlogs">0</div>
+                <div class="admin-stat-title">Published Articles</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin-bottom: 1rem;">Recent Patient Booking Leads</h3>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Patient Name</th>
+                    <th>Mobile Number</th>
+                    <th>Treatment Requested</th>
+                    <th>Branch</th>
+                    <th>Appointment Date</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashAppointmentsTable">
+                  <!-- Injected via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Doctor Dashboard Panel -->
+        <div id="doctorRoleDashboard" style="display: none;">
+          <div class="admin-stats-grid">
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-user-clock"></i></div>
+              <div>
+                <div class="admin-stat-num" id="docAppointmentsCount">0</div>
+                <div class="admin-stat-title">Today's Cases</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-notes-medical"></i></div>
+              <div>
+                <div class="admin-stat-num" id="docTotalPatientsCount">0</div>
+                <div class="admin-stat-title">Assigned Patients</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-file-medical"></i></div>
+              <div>
+                <div class="admin-stat-num" id="docPendingReportsCount">0</div>
+                <div class="admin-stat-title">Pending Reports</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Today's Clinical Patient Queue</h3>
+            <div class="table-responsive" style="margin-top: 1rem;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Time Slot</th>
+                    <th>Patient Name</th>
+                    <th>Phone</th>
+                    <th>Treatment</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="doctorQueueTable">
+                  <!-- Injected via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Receptionist Dashboard Panel -->
+        <div id="receptionRoleDashboard" style="display: none;">
+          <div class="admin-stats-grid">
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+              <div>
+                <div class="admin-stat-num" id="recAppointmentsCount">0</div>
+                <div class="admin-stat-title">Today's Appointments</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-user-plus"></i></div>
+              <div>
+                <div class="admin-stat-num" id="recRegistrationsCount">0</div>
+                <div class="admin-stat-title">Registrations Today</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-wallet"></i></div>
+              <div>
+                <div class="admin-stat-num" id="recTodayRevenue">₹0</div>
+                <div class="admin-stat-title">Today's Collections</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Quick Patient Directory Lookup</h3>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem; margin-bottom: 1rem;">
+              <input type="text" id="recSearchInput" class="form-input" placeholder="Enter patient name, phone, ID or Aadhaar..." oninput="lookupReceptionDirectory()">
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Patient ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Last Visit</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="receptionDirectoryTable">
+                  <!-- Injected via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Nurse Dashboard Panel -->
+        <div id="nurseRoleDashboard" style="display: none;">
+          <div class="admin-stats-grid">
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+              <div>
+                <div class="admin-stat-num" id="nurseTotalPatients">0</div>
+                <div class="admin-stat-title">Total Active Patients</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+              <div>
+                <div class="admin-stat-num" id="nurseVitalsCapturedCount">0</div>
+                <div class="admin-stat-title">Vitals Captured Today</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Capture Patient Vital Signs & Notes</h3>
+            <form id="nurseVitalsForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;" onsubmit="savePatientVitalsProcess(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Select Patient</label>
+                  <select id="vitalsPatientSelect" class="form-input" required>
+                    <option value="">-- Choose Patient --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Blood Pressure (e.g. 120/80 mmHg)</label>
+                  <input type="text" id="vitalsBp" class="form-input" placeholder="120/80" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Heart Pulse Rate (bpm)</label>
+                  <input type="number" id="vitalsPulse" class="form-input" placeholder="72" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Body Temperature (°F)</label>
+                  <input type="number" id="vitalsTemp" class="form-input" step="0.1" placeholder="98.6" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">SpO2 Oxygen Level (%)</label>
+                  <input type="number" id="vitalsSpo2" class="form-input" min="50" max="100" placeholder="98" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nursing Observation Notes</label>
+                <textarea id="vitalsNotes" class="form-input" rows="2" placeholder="e.g. Patient feels mild dizziness." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-heart-circle-check"></i> Save Vitals & Update Status</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 5. Lab Dashboard Panel -->
+        <div id="labRoleDashboard" style="display: none;">
+          <div class="admin-stats-grid">
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-microscope"></i></div>
+              <div>
+                <div class="admin-stat-num" id="labPendingTestsCount">0</div>
+                <div class="admin-stat-title">Pending Test Requests</div>
+              </div>
+            </div>
+            <div class="admin-stat-box">
+              <div class="admin-stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+              <div>
+                <div class="admin-stat-num" id="labCompletedReportsCount">0</div>
+                <div class="admin-stat-title">Reports Completed Today</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h3>Laboratory Diagnostic Upload Queue</h3>
+            <form id="labReportForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;" onsubmit="saveLabReportProcess(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Select Patient</label>
+                  <select id="labPatientSelect" class="form-input" required>
+                    <option value="">-- Choose Patient --</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Test Report Category</label>
+                  <select id="labReportType" class="form-input" required>
+                    <option value="Lab">Lab Diagnostic</option>
+                    <option value="X-Ray">X-Ray Scan</option>
+                    <option value="MRI">MRI Scan</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Diagnostic Name / Title</label>
+                  <input type="text" id="labTestName" class="form-input" placeholder="e.g. Complete Blood Count (CBC)" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Select Diagnostic Document / Scan Image (PDF/JPG/PNG)</label>
+                  <input type="file" id="labFileSelector" class="form-input" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-arrow-up"></i> Upload Diagnostic Results</button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tab 2: Appointments Log -->
+      <div id="tab-appointments" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3>All Patient Consultations & Booking Leads</h3>
+            <button onclick="clearAllAppointments()" class="btn btn-outline" style="border-color: #be123c; color: #be123c; padding: 0.5rem 1rem; font-size: 0.85rem;">Clear All Leads</button>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Patient Name</th>
+                  <th>Mobile</th>
+                  <th>Treatment</th>
+                  <th>Branch</th>
+                  <th>Date</th>
+                  <th>Submitted At</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="allAppointmentsTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Treatments Manager -->
+      <div id="tab-treatments" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <h3 style="margin-bottom: 1.25rem;" id="treatmentFormHeading">Add New Dental Treatment</h3>
+          <form id="treatmentForm" style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="hidden" id="editTreatmentId">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Treatment Title</label>
+                <input type="text" id="treatTitle" class="form-input" placeholder="e.g. Laser Teeth Whitening" required>
+              </div>
+              <input type="hidden" id="treatPrice" value="">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Badge Tag</label>
+                <input type="text" id="treatBadge" class="form-input" placeholder="e.g. Key Specialty / Popular">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Image Path or URL</label>
+                <input type="text" id="treatImg" class="form-input" placeholder="assets/dental_implants.jpg" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Short Description</label>
+              <textarea id="treatDesc" class="form-input" rows="2" placeholder="Brief treatment description..." required></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+              <button type="submit" class="btn btn-primary" id="saveTreatBtn"><i class="fa-solid fa-plus"></i> Save Treatment</button>
+              <button type="button" onclick="resetTreatmentForm()" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3>Existing Dental Treatments</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Title</th>
+                  <th>Badge</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="treatmentsAdminTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Doctor & Team Management -->
+      <div id="tab-doctors" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <h3 id="docFormHeading">Add / Update Doctor or Team Profile</h3>
+          <form id="doctorForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="editDoctorId">
+            
+            <div class="form-group">
+              <label class="form-label">Member Category / Role</label>
+              <select id="docRoleType" class="form-select">
+                <option value="senior">Senior Specialist Doctor (Full Bio & Detailed Stats)</option>
+                <option value="team">Associate Team Member (Photo, Name, Designation & Experience)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Doctor / Staff Name</label>
+                <input type="text" id="docName" class="form-input" placeholder="Dr. Vishal Verma" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Specialization / Designation</label>
+                <input type="text" id="docDegree" class="form-input" placeholder="BDS, MDS - Implantologist / Endodontist" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-upload"></i> Upload Photo File from Computer Gallery</label>
+                <input type="file" id="docFileInput" class="form-input" accept="image/*">
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-link"></i> OR Enter Photo Path / URL</label>
+                <input type="text" id="docImg" class="form-input" placeholder="assets/doctor_vishal.jpg">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 700; color: var(--primary);">
+                <i class="fa-solid fa-crop-simple"></i> Photo Framing & Screen Display Focus
+              </label>
+              <select id="docCropMode" class="form-select" style="border: 2px solid var(--primary-light);">
+                <option value="face">👤 Face & Upper Body Focus (Center-Top Crop - Ideal for Laptop/Desktop Screen)</option>
+                <option value="full">🧍 Full Body / Complete Image Fit (Contain Mode - Ideal for Mobile Phone Screen)</option>
+                <option value="center">🖼️ Center Fill (Standard Fill)</option>
+              </select>
+              <small style="color: var(--text-secondary); font-size: 0.75rem;">Adjusts whether only the face appears on laptop screens or full body appears on mobile phone screens.</small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Designation Badge Tag</label>
+                <input type="text" id="docBadge" class="form-input" placeholder="Chief Dental Surgeon / Specialist">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Years Experience</label>
+                <input type="text" id="docExp" class="form-input" placeholder="12+ Years Exp">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Happy Patients Count (Senior Only)</label>
+                <input type="text" id="docPatients" class="form-input" placeholder="10,000+">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Procedures / Implants Count (Senior Only)</label>
+                <input type="text" id="docImplants" class="form-input" placeholder="3,500+">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Detailed Bio (For Senior Doctors)</label>
+              <textarea id="docBio" class="form-input" rows="3" placeholder="Enter full doctor biography..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+              <button type="submit" class="btn btn-primary" id="saveDocBtn"><i class="fa-solid fa-floppy-disk"></i> Save Doctor / Staff Profile</button>
+              <button type="button" onclick="resetDoctorForm()" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3>Senior Specialist Doctors</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Degrees & Specialization</th>
+                  <th>Experience</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="doctorsAdminTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3>Associate Dental Team Members</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Designation / Specialization</th>
+                  <th>Experience</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teamAdminTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Gallery Photos Manager (With Native File Upload & URL Input) -->
+      <div id="tab-gallery" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <h3 id="galFormHeading">Add Clinic Infrastructure Photo</h3>
+          <form id="galleryForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="editGalleryId">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-upload"></i> Upload Image File from Computer Gallery</label>
+                <input type="file" id="galFileInput" class="form-input" accept="image/*">
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-link"></i> OR Enter Image Path / URL</label>
+                <input type="text" id="galImg" class="form-input" placeholder="assets/gallery_1.jpg">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Caption / Description</label>
+              <input type="text" id="galCaption" class="form-input" placeholder="e.g. Sterilized Operatory Room" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 700; color: var(--primary);">
+                <i class="fa-solid fa-crop-simple"></i> Photo Framing & Screen Display Focus
+              </label>
+              <select id="galCropMode" class="form-select" style="border: 2px solid var(--primary-light);">
+                <option value="face">👤 Face & Upper Body Focus (Center-Top Crop - Ideal for Laptop/Desktop Screen)</option>
+                <option value="full">🧍 Full Body / Complete Image Fit (Contain Mode - Ideal for Mobile Phone Screen)</option>
+                <option value="center" selected>🖼️ Center Fill (Standard Fill)</option>
+              </select>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+              <button type="submit" class="btn btn-primary" id="saveGalBtn" style="height: 44px;"><i class="fa-solid fa-plus"></i> Add Photo to Gallery</button>
+              <button type="button" onclick="resetGalleryForm()" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3>Photo Gallery Items</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Caption</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="galleryAdminTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Dental Blogs Manager -->
+      <div id="tab-blogs" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <h3 style="margin-bottom: 1.25rem;" id="blogFormHeading">Add Dental Article / Blog Post</h3>
+          <form id="blogForm" style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="hidden" id="editBlogId">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Article Title</label>
+                <input type="text" id="blogTitle" class="form-input" placeholder="e.g. Single Sitting RCT Benefits" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <input type="text" id="blogCategory" class="form-input" placeholder="e.g. Endodontics / Orthodontics" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Author Name</label>
+                <input type="text" id="blogAuthor" class="form-input" value="Dr. Vishal Verma" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-upload"></i> Upload Cover Image File from Gallery</label>
+                <input type="file" id="blogFileInput" class="form-input" accept="image/*">
+              </div>
+              <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-link"></i> OR Cover Image Path / URL</label>
+                <input type="text" id="blogImg" class="form-input" placeholder="assets/hero_clinic.jpg">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Short Excerpt (Teaser text)</label>
+              <textarea id="blogExcerpt" class="form-input" rows="2" placeholder="Brief 1-2 sentence preview..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Full Article Content</label>
+              <textarea id="blogContent" class="form-input" rows="5" placeholder="Write full dental article details..." required></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+              <button type="submit" class="btn btn-primary" id="saveBlogBtn"><i class="fa-solid fa-plus"></i> Publish Article</button>
+              <button type="button" onclick="resetBlogForm()" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3>Published Dental Articles</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Author</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blogsAdminTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 7: Patient Reviews Manager -->
+      <div id="tab-reviews" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <h3 id="revFormHeading">Add / Manage Patient Testimonials</h3>
+          <form id="reviewForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="editReviewId">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Patient Name</label>
+                <input type="text" id="revName" class="form-input" placeholder="e.g. Sunita Verma" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location / Suburb</label>
+                <input type="text" id="revLoc" class="form-input" placeholder="e.g. Sahibabad, Ghaziabad" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Star Rating (1-5)</label>
+                <input type="number" id="revRating" class="form-input" min="1" max="5" value="5" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Review Comment</label>
+              <textarea id="revText" class="form-input" rows="2" placeholder="Enter patient feedback..." required></textarea>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+              <button type="submit" class="btn btn-primary" id="saveRevBtn"><i class="fa-solid fa-plus"></i> Add Patient Review</button>
+              <button type="button" onclick="resetReviewForm()" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3>Patient Reviews List</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Patient</th>
+                  <th>Location</th>
+                  <th>Rating</th>
+                  <th>Review Text</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="reviewsAdminTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Services Ticker Management -->
+      <div id="tab-services_ticker" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <h3 id="tickerFormHeading">Add / Edit Services Ticker Item</h3>
+          <form id="tickerForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="editTickerId">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Service / Treatment Name (CAPITALS Recommended)</label>
+                <input type="text" id="tickerTitle" class="form-input" placeholder="e.g. IMPACTION" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Image URL / Base64</label>
+                <input type="text" id="tickerImg" class="form-input" placeholder="Image path or Base64 string..." required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Upload Image</label>
+                <input type="file" id="tickerFileInput" class="form-input" accept="image/*">
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+              <button type="submit" class="btn btn-primary" id="saveTickerBtn"><i class="fa-solid fa-plus"></i> Save Ticker Item</button>
+              <button type="button" onclick="resetTickerForm()" class="btn btn-outline">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h3>Current Services Ticker Items</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Treatment Name</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="tickerAdminTable">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Website Images Management -->
+      <div id="tab-website_images" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <h3>Manage About Us Reception Image</h3>
+          <form id="aboutImageForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Current Image Preview</label>
+                <div style="margin-bottom: 0.5rem;">
+                  <img id="aboutImagePreview" src="assets/clinic_reception.jpg" style="max-width: 300px; height: 180px; object-fit: cover; border-radius: 8px; border: 1.5px solid #cbd5e1;" alt="Preview">
+                </div>
+              </div>
+              <div class="form-group" style="display: flex; flex-direction: column; justify-content: center; gap: 0.85rem;">
+                <div>
+                  <label class="form-label">Image URL / Base64</label>
+                  <input type="text" id="aboutImgUrl" class="form-input" placeholder="Enter image URL or Base64 string...">
+                </div>
+                <div>
+                  <label class="form-label">Upload New Image</label>
+                  <input type="file" id="aboutImgFileInput" class="form-input" accept="image/*">
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Image Settings</button>
+              <button type="button" onclick="resetAboutImageForm()" class="btn btn-outline">Reset to Default</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab: SEO, Meta Data & Keywords Manager -->
+      <div id="tab-seo_settings" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <h3 style="margin-bottom: 0.25rem;"><i class="fa-solid fa-magnifying-glass" style="color: var(--primary);"></i> Website SEO & Search Engine Optimization</h3>
+              <p style="font-size: 0.85rem; color: var(--text-secondary);">Manage page title, meta description, focus keywords, OpenGraph social cards, and canonical links live for Google search ranking.</p>
+            </div>
+            <span class="badge badge-primary" style="padding: 0.4rem 0.85rem;"><i class="fa-solid fa-globe"></i> SEO Active</span>
+          </div>
+
+          <form id="seoSettingsForm" style="display: flex; flex-direction: column; gap: 1.25rem;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" style="font-weight: 700;">Website Title (Meta Title)</label>
+                <input type="text" id="seoMetaTitle" class="form-input" placeholder="e.g. A+ Dental Clinic & Implant Centre | Best Dentist in Ghaziabad" required>
+                <small style="color: var(--text-secondary); font-size: 0.75rem;">Recommended length: 50–60 characters</small>
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-weight: 700;">Canonical URL</label>
+                <input type="url" id="seoCanonicalUrl" class="form-input" placeholder="http://localhost:8080/" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 700;">Meta Description</label>
+              <textarea id="seoMetaDesc" class="form-input" rows="3" placeholder="Best Dental Clinic & Implant Center in Delhi NCR. Over 3000+ successful implant cases done. Quality Council of India (NABH / QCI) Certified..." required></textarea>
+              <small style="color: var(--text-secondary); font-size: 0.75rem;">Recommended length: 150–160 characters</small>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 700;">SEO Focus Keywords (Comma Separated)</label>
+              <textarea id="seoKeywords" class="form-input" rows="2" placeholder="Best Dentist Ghaziabad, Dental Implants Sahibabad, Root Canal Specialist, CGHS Dental Hospital, Ayushman Bharat Dental, Teeth Whitening..." required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" style="font-weight: 700;">OpenGraph Social Title (og:title)</label>
+                <input type="text" id="seoOgTitle" class="form-input" placeholder="A+ Dental Clinic & Implant Centre - Delhi NCR">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-weight: 700;">Robots Meta Directives</label>
+                <select id="seoRobots" class="form-input">
+                  <option value="INDEX, FOLLOW">INDEX, FOLLOW (Recommended for Google Search)</option>
+                  <option value="NOINDEX, FOLLOW">NOINDEX, FOLLOW</option>
+                  <option value="NOINDEX, NOFOLLOW">NOINDEX, NOFOLLOW</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="font-weight: 700;">OpenGraph Social Description (og:description)</label>
+              <input type="text" id="seoOgDesc" class="form-input" placeholder="Top NABH & ISO Certified Dental Hospital in Ghaziabad with CGHS benefit.">
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save SEO & Meta Data Settings</button>
+              <button type="button" onclick="loadSeoSettings()" class="btn btn-outline">Reset Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab 8: Patient Management -->
+      <div id="tab-patients" class="admin-tab-content" style="display: none;">
+        <!-- Dashboard Summary -->
+        <div class="admin-stats-grid">
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-hospital-user"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statTotalPatients">0</div>
+              <div class="admin-stat-title">Total Patients</div>
+            </div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statNewPatientsToday">0</div>
+              <div class="admin-stat-title">New Patients Today</div>
+            </div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-arrows-spin"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statReturningPatients">0</div>
+              <div class="admin-stat-title">Returning Patients</div>
+            </div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-user-check"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statActivePatients">0</div>
+              <div class="admin-stat-title">Active Patients</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="admin-card">
+          <h3 id="patientFormHeading">Patient Registration</h3>
+          <form id="patientRegistrationForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="editPatientIdRaw">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Patient ID (Auto Generated)</label>
+                <input type="text" id="patientId" class="form-input" readonly placeholder="Auto-generated after save">
+              </div>
+              <div class="form-row" style="grid-column: span 1; gap: 1rem;">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input type="text" id="patientFirstName" class="form-input" placeholder="First Name" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" id="patientLastName" class="form-input" placeholder="Last Name" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Gender</label>
+                <select id="patientGender" class="form-input" required>
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-row" style="grid-column: span 1; gap: 1rem;">
+                <div class="form-group">
+                  <label class="form-label">Date of Birth</label>
+                  <input type="date" id="patientDob" class="form-input" onchange="calculatePatientAge()" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Age</label>
+                  <input type="number" id="patientAge" class="form-input" readonly placeholder="Auto from DOB">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Mobile Number</label>
+                <input type="tel" id="patientMobile" class="form-input" placeholder="10-digit number" required pattern="[0-9]{10}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Alternate Number</label>
+                <input type="tel" id="patientAltMobile" class="form-input" placeholder="Optional alternative phone">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Aadhaar Number</label>
+                <input type="text" id="patientAadhaar" class="form-input" placeholder="12-digit Aadhaar number" pattern="[0-9]{12}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="patientEmail" class="form-input" placeholder="e.g. name@domain.com">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Blood Group</label>
+                <select id="patientBloodGroup" class="form-input">
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Marital Status</label>
+                <select id="patientMaritalStatus" class="form-input">
+                  <option value="Single">Single</option>
+                  <option value="Married">Married</option>
+                  <option value="Divorced">Divorced</option>
+                  <option value="Widowed">Widowed</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Emergency Contact Name</label>
+                <input type="text" id="patientEmergencyName" class="form-input" placeholder="Contact Name">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Emergency Contact Number</label>
+                <input type="tel" id="patientEmergencyPhone" class="form-input" placeholder="Emergency Phone">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Occupation</label>
+                <input type="text" id="patientOccupation" class="form-input" placeholder="e.g. Engineer, Business, Student">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Link Family Head (Head Patient)</label>
+                <select id="patientFamilyHead" class="form-input">
+                  <option value="">No Linking (Self / Head)</option>
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <textarea id="patientAddress" class="form-input" rows="2" placeholder="Street Address, Area" required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">City</label>
+                <input type="text" id="patientCity" class="form-input" placeholder="e.g. Ghaziabad" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">State</label>
+                <input type="text" id="patientState" class="form-input" placeholder="e.g. Uttar Pradesh" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">PIN Code</label>
+                <input type="text" id="patientPinCode" class="form-input" placeholder="6-digit PIN" required pattern="[0-9]{6}">
+              </div>
+            </div>
+
+            <!-- Aadhaar / Phone Verification Area -->
+            <div class="form-group" style="background: var(--bg-main); padding: 1rem; border-radius: var(--radius-sm); border: 1px dashed #cbd5e1; margin-top: 0.5rem;">
+              <h4 style="margin-bottom: 0.5rem; color: var(--secondary);"><i class="fa-solid fa-shield-halved"></i> KYC Verification Status</h4>
+              <div style="display: flex; gap: 2rem; flex-wrap: wrap; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span>Phone Verification:</span>
+                  <span id="phoneBadge" class="badge" style="background: #e2e8f0; color: #475569;">Unverified</span>
+                  <button type="button" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" onclick="togglePhoneVerification()">Verify/Toggle</button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span>Aadhaar Verification:</span>
+                  <span id="aadhaarBadge" class="badge" style="background: #e2e8f0; color: #475569;">Unverified</span>
+                  <button type="button" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.72rem;" onclick="toggleAadhaarVerification()">Verify/Toggle</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+              <button type="submit" class="btn btn-primary" id="savePatientBtn"><i class="fa-solid fa-floppy-disk"></i> Save Patient</button>
+              <button type="button" class="btn btn-secondary" onclick="saveAndAddAnotherPatient()"><i class="fa-solid fa-plus"></i> Save & Add Another</button>
+              <button type="button" class="btn btn-outline" onclick="resetPatientForm()">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Patient List & Search -->
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <h3>Registered Patient Records</h3>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" onclick="exportPatientsCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+              <button class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" onclick="printPatientsReport()"><i class="fa-solid fa-print"></i> Print</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <input type="text" id="patientSearchInput" class="form-input" placeholder="🔍 Search by Name, Phone, Aadhaar, Disease, or Doctor..." oninput="filterPatientsList()">
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Patient ID</th>
+                  <th>Name</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>Last Visit</th>
+                  <th>Doctor</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="patientsAdminTable">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 9: Billing & Invoice -->
+      <div id="tab-billing" class="admin-tab-content" style="display: none;">
+        <!-- Billing Dashboard -->
+        <div class="admin-stats-grid">
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-wallet"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statTodayRevenue">₹0</div>
+              <div class="admin-stat-title">Today's Revenue</div>
+            </div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statPendingPayments">₹0</div>
+              <div class="admin-stat-title">Pending Payments</div>
+            </div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statPaidInvoices">0</div>
+              <div class="admin-stat-title">Paid Invoices</div>
+            </div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-icon"><i class="fa-solid fa-shield-heart"></i></div>
+            <div>
+              <div class="admin-stat-num" id="statInsuranceClaims">0</div>
+              <div class="admin-stat-title">Insurance Claims</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- New Invoice Generator -->
+        <div class="admin-card">
+          <h3>Create New Bill / Invoice</h3>
+          <form id="billingInvoiceForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            
+            <!-- Patient Search & Info -->
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Search Registered Patient</label>
+                <select id="invoicePatientSelect" class="form-input" onchange="autoFillInvoicePatientDetails()" required>
+                  <option value="">Select Patient</option>
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Invoice Number</label>
+                <input type="text" id="invoiceNumber" class="form-input" readonly placeholder="Auto-generated">
+              </div>
+            </div>
+
+            <!-- Consultation Billing -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.5rem;">
+              <h4 style="margin-bottom: 0.75rem; color: var(--secondary);"><i class="fa-solid fa-stethoscope"></i> Consultation Billing</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Consulting Doctor</label>
+                  <select id="invoiceDoctor" class="form-input">
+                    <option value="">Select Doctor</option>
+                    <!-- Dynamically populated -->
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Consultation Fee (₹)</label>
+                  <input type="number" id="invoiceConsultationFee" class="form-input" min="0" value="0" oninput="calculateInvoiceTotal()">
+                </div>
+              </div>
+            </div>
+
+            <!-- Procedure Billing -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="color: var(--secondary);"><i class="fa-solid fa-tooth"></i> Dental Procedures Billing</h4>
+                <button type="button" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="addProcedureBillingRow()"><i class="fa-solid fa-plus"></i> Add Row</button>
+              </div>
+              <div id="proceduresBillingContainer" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <!-- Procedure rows injected here -->
+              </div>
+            </div>
+
+            <!-- Lab Test Billing -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="color: var(--secondary);"><i class="fa-solid fa-flask"></i> Diagnostic / Lab Test Billing</h4>
+                <button type="button" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="addLabBillingRow()"><i class="fa-solid fa-plus"></i> Add Row</button>
+              </div>
+              <div id="labsBillingContainer" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <!-- Lab rows injected here -->
+              </div>
+            </div>
+
+            <!-- Pharmacy Billing Table -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="color: var(--secondary);"><i class="fa-solid fa-pills"></i> Pharmacy / Medicine Billing</h4>
+                <button type="button" class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="addPharmacyBillingRow()"><i class="fa-solid fa-plus"></i> Add Row</button>
+              </div>
+              <div class="table-responsive">
+                <table class="admin-table" style="min-width: 500px;">
+                  <thead>
+                    <tr>
+                      <th>Medicine Name</th>
+                      <th style="width: 100px;">Qty</th>
+                      <th style="width: 120px;">Unit Price (₹)</th>
+                      <th style="width: 100px;">Discount (%)</th>
+                      <th>Total (₹)</th>
+                      <th style="width: 80px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pharmacyBillingContainer">
+                    <!-- Pharmacy rows injected here -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Health Package Predefined Options -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.5rem;">
+              <h4 style="margin-bottom: 0.75rem; color: var(--secondary);"><i class="fa-solid fa-box-archive"></i> Predefined Dental / Health Packages</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Select Predefined Package</label>
+                  <select id="invoicePackageSelect" class="form-input" onchange="applyPredefinedPackage()">
+                    <option value="">No Package Selected</option>
+                    <option value="Full Body Oral Checkup|1999">Full Body Oral Checkup (₹1,999)</option>
+                    <option value="Diabetes Oral Care Package|1499">Diabetes Oral Care Package (₹1,499)</option>
+                    <option value="Cardiac Dental Guard|2999">Cardiac Dental Guard (₹2,999)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Applied Package Price (₹)</label>
+                  <input type="number" id="invoicePackagePrice" class="form-input" value="0" readonly>
+                </div>
+              </div>
+            </div>
+
+            <!-- Insurance Section -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.5rem;">
+              <h4 style="margin-bottom: 0.75rem; color: var(--secondary);"><i class="fa-solid fa-shield-heart"></i> Insurance Claim Details (Optional)</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Insurance Provider</label>
+                  <input type="text" id="invoiceInsuranceCompany" class="form-input" placeholder="e.g. Star Health, LIC">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Policy / Card Number</label>
+                  <input type="text" id="invoiceInsurancePolicy" class="form-input" placeholder="e.g. Star-100293">
+                </div>
+              </div>
+              <div class="form-row" style="margin-top: 0.5rem;">
+                <div class="form-group">
+                  <label class="form-label">Insurance Claim Status</label>
+                  <select id="invoiceInsuranceStatus" class="form-input" onchange="calculateInvoiceTotal()">
+                    <option value="No Claim">No Claim / Cash Only</option>
+                    <option value="Pending">Pending Approval</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Approved Claim Amount (₹)</label>
+                  <input type="number" id="invoiceInsuranceApproved" class="form-input" value="0" min="0" oninput="calculateInvoiceTotal()">
+                </div>
+              </div>
+            </div>
+
+            <!-- Invoice Totals Calculation -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; background: #f8fafc; padding: 1.5rem; border-radius: var(--radius-md); margin-top: 0.5rem;">
+              <h4 style="color: var(--secondary); margin-bottom: 1rem;"><i class="fa-solid fa-calculator"></i> Invoice Calculation Summary</h4>
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Subtotal:</span>
+                  <strong id="invoiceSubtotal">₹0.00</strong>
+                </div>
+                
+                <div class="form-row" style="align-items: center; gap: 1rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span>Discount Type:</span>
+                    <select id="invoiceDiscountType" class="form-input" style="padding: 0.35rem 0.5rem; width: 120px;" onchange="calculateInvoiceTotal()">
+                      <option value="flat">Flat (₹)</option>
+                      <option value="percent">Percent (%)</option>
+                    </select>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span>Value:</span>
+                    <input type="number" id="invoiceDiscountValue" class="form-input" style="padding: 0.35rem 0.5rem; width: 120px;" value="0" min="0" oninput="calculateInvoiceTotal()">
+                  </div>
+                  <div style="margin-left: auto;">
+                    Discount Amount: <strong id="invoiceDiscountAmount" style="color: #be123c;">-₹0.00</strong>
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between;">
+                  <span>GST Tax (18%):</span>
+                  <strong id="invoiceGstAmount">₹0.00</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-top: 1px solid #e2e8f0; padding-top: 0.75rem; font-size: 1.2rem; color: var(--primary-dark);">
+                  <span>Grand Total Net Payable:</span>
+                  <strong id="invoiceGrandTotal">₹0.00</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Methods Split and QR Code -->
+            <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.5rem;">
+              <h4 style="margin-bottom: 0.75rem; color: var(--secondary);"><i class="fa-solid fa-money-bill-transfer"></i> Split Payment Allocation & UPI QR Code</h4>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Cash Payment (₹)</label>
+                  <input type="number" id="payCash" class="form-input" value="0" min="0" oninput="validateSplitPayments()">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">UPI / QR Payment (₹)</label>
+                  <input type="number" id="payUpi" class="form-input" value="0" min="0" oninput="validateSplitPayments(); generateDynamicUpiQR();">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Card Payment (₹)</label>
+                  <input type="number" id="payCard" class="form-input" value="0" min="0" oninput="validateSplitPayments()">
+                </div>
+              </div>
+              <div style="display: flex; gap: 2rem; margin-top: 1rem; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 250px;">
+                  <div style="margin-bottom: 0.5rem;">Remaining Unallocated Balance: <strong id="unallocatedPaymentBalance" style="color: #be123c;">₹0.00</strong></div>
+                  <div id="paymentSplitWarning" style="color: #b45309; font-size: 0.85rem; display: none;"><i class="fa-solid fa-triangle-exclamation"></i> Sum of split payments must match grand total!</div>
+                </div>
+                <div id="dynamicUpiQrContainer" style="display: none; flex-direction: column; align-items: center; border: 1px solid #cbd5e1; padding: 0.75rem; border-radius: var(--radius-sm); background: white;">
+                  <img id="dynamicUpiQrImage" src="" style="width: 120px; height: 120px; object-fit: contain;" alt="UPI QR Code">
+                  <span style="font-size: 0.65rem; color: var(--text-secondary); margin-top: 0.5rem;">Scan to pay UPI Amount</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+              <button type="submit" class="btn btn-primary" id="saveInvoiceBtn"><i class="fa-solid fa-floppy-disk"></i> Generate & Save Invoice</button>
+              <button type="button" class="btn btn-outline" onclick="resetBillingInvoiceForm()">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Refund Management Form -->
+        <div class="admin-card">
+          <h3>Refund Management</h3>
+          <form id="refundManagementForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;" onsubmit="processRefundSubmit(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Enter Invoice Number to Refund</label>
+                <input type="text" id="refundInvoiceLookup" class="form-input" placeholder="e.g. INV_2026_1002" required>
+              </div>
+              <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="button" class="btn btn-primary" onclick="lookupRefundInvoiceDetails()"><i class="fa-solid fa-magnifying-glass"></i> Lookup Invoice</button>
+              </div>
+            </div>
+            
+            <div id="refundInvoiceDetailsArea" style="display: none; background: #fffbeb; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid #fef3c7;">
+              <!-- Auto filled lookup details -->
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Refund Amount (₹)</label>
+                <input type="number" id="refundAmount" class="form-input" min="0" placeholder="Refund Amount" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Refund Mode</label>
+                <select id="refundMode" class="form-input" required>
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reason for Refund</label>
+              <textarea id="refundReason" class="form-input" rows="2" placeholder="e.g. Overpayment, Patient Cancellation" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="background: #be123c;"><i class="fa-solid fa-rotate-left"></i> Process Refund</button>
+          </form>
+        </div>
+
+        <!-- Invoice History -->
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <h3>Invoice History & Log</h3>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" onclick="exportInvoicesCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+              <button class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" onclick="printInvoicesReport()"><i class="fa-solid fa-print"></i> Print</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <input type="text" id="invoiceSearchInput" class="form-input" placeholder="🔍 Search invoices by Patient Name, Invoice Number, Doctor, or Status..." oninput="filterInvoicesList()">
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Invoice No</th>
+                  <th>Patient</th>
+                  <th>Date</th>
+                  <th>Grand Total (₹)</th>
+                  <th>Paid (₹)</th>
+                  <th>Due (₹)</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="invoicesAdminTable">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 10: Users & Roles (RBAC) -->
+      <div id="tab-users-roles" class="admin-tab-content" style="display: none;">
+        <!-- User Management Header -->
+        <div class="admin-card">
+          <h3 id="userFormHeading">Add New User Account</h3>
+          <form id="userAccountForm" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="editUserIdRaw">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="userFullName" class="form-input" placeholder="e.g. Dr. Amit Sharma" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Employee / Staff ID</label>
+                <input type="text" id="userEmployeeId" class="form-input" placeholder="e.g. EMP_102" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Mobile Number</label>
+                <input type="tel" id="userMobile" class="form-input" placeholder="10-digit phone" required pattern="[0-9]{10}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="userEmail" class="form-input" placeholder="e.g. email@aplus.com" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="userUsername" class="form-input" placeholder="Username for login" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">User Role</label>
+                <select id="userRole" class="form-input" required>
+                  <option value="Admin">Admin</option>
+                  <option value="Doctor">Doctor</option>
+                  <option value="Receptionist">Receptionist</option>
+                  <option value="Nurse">Nurse</option>
+                  <option value="Lab Technician">Lab Technician</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="userPassword" class="form-input" placeholder="••••••••" required minlength="6">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <input type="password" id="userConfirmPassword" class="form-input" placeholder="••••••••" required minlength="6">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Department</label>
+                <input type="text" id="userDepartment" class="form-input" placeholder="e.g. Clinical, Administration, Laboratory" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Account Status</label>
+                <select id="userStatus" class="form-input" required>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+              <button type="submit" class="btn btn-primary" id="saveUserBtn"><i class="fa-solid fa-user-plus"></i> Save User Account</button>
+              <button type="button" class="btn btn-outline" onclick="resetUserForm()">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Users List -->
+        <div class="admin-card">
+          <h3>Registered Staff & Access Control</h3>
+          <div class="table-responsive" style="margin-top: 1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Full Name</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersAdminTable">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 11: Security Audit Logs -->
+      <div id="tab-audit-logs" class="admin-tab-content" style="display: none;">
+        <div class="admin-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+            <h3>System Security Audit Trail</h3>
+            <button class="btn btn-outline" style="padding: 0.4rem 0.75rem; font-size: 0.8rem;" onclick="clearAuditLogs()"><i class="fa-solid fa-trash-can"></i> Clear Logs</button>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Time / Date</th>
+                  <th>User Name</th>
+                  <th>Role</th>
+                  <th>Action Triggered</th>
+                  <th>Location / IP</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsAdminTable">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+
+    </main>
+  </div>
+
+  <!-- Lead / Appointment Detail Modal -->
+  <div class="modal-overlay" id="leadDetailModal">
+    <div class="modal-box" style="max-width: 550px; padding: 2rem;">
+      <button class="modal-close-btn" onclick="closeLeadDetailModal()"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(56, 189, 248, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem auto; font-size: 1.8rem;">
+          <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <h3 style="font-size: 1.35rem; color: var(--secondary); margin-bottom: 0.25rem;">Booking Details</h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);" id="leadDetailSubtitle">Lead ID: N/A</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 1rem; border-top: 1px solid #f1f5f9; padding-top: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Patient Name:</span>
+          <strong id="leadDetailName" style="color: var(--secondary);">N/A</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Mobile Number:</span>
+          <strong id="leadDetailPhone">N/A</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Treatment Requested:</span>
+          <span id="leadDetailTreatment" class="badge badge-gold">N/A</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Clinic Branch:</span>
+          <span id="leadDetailBranch" class="badge badge-primary">N/A</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Appointment Date:</span>
+          <strong id="leadDetailDate">N/A</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Preferred Time Slot:</span>
+          <strong id="leadDetailTimeSlot">N/A</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Received Time:</span>
+          <span id="leadDetailTimestamp" style="font-size: 0.85rem; color: var(--text-secondary);">N/A</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Booking Source:</span>
+          <span id="leadDetailSource" class="badge" style="background: #e2e8f0; color: #475569;">N/A</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #f8fafc; padding-bottom: 0.5rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Leads Status:</span>
+          <span id="leadDetailStatus" class="badge">N/A</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+          <span style="font-weight: 600; color: var(--text-secondary);">Patient's Message / Notes:</span>
+          <div id="leadDetailMessage" style="background: #f8fafc; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid #e2e8f0; font-size: 0.88rem; min-height: 50px; color: var(--text-secondary);">No message submitted.</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: space-between;">
+        <button class="btn btn-outline" id="leadDetailToggleStatusBtn" onclick="toggleAppointmentStatusFromModal()" style="flex: 1;"><i class="fa-solid fa-arrows-spin"></i> Toggle Status</button>
+        <button class="btn btn-primary" id="leadDetailConvertBtn" onclick="convertLeadToPatient()" style="flex: 1;"><i class="fa-solid fa-user-plus"></i> Convert to Patient</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Patient Profile Multi-Tab Modal -->
+  <div class="modal-overlay" id="patientProfileModal">
+    <div class="modal-box" style="max-width: 900px; padding: 2rem;">
+      <button class="modal-close-btn" onclick="closePatientProfileModal()"><i class="fa-solid fa-xmark"></i></button>
+      
+      <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
+        <i class="fa-solid fa-id-card-clip" style="font-size: 2.2rem; color: var(--primary);"></i>
+        <div>
+          <h2 id="profilePatientName" style="color: var(--secondary);">Deepanshu Sharma</h2>
+          <span style="font-size: 0.85rem; color: var(--text-secondary);">Patient ID: <strong id="profilePatientId">PAT_1002</strong></span>
+        </div>
+      </div>
+
+      <!-- Tab Menu inside Modal -->
+      <div style="display: flex; gap: 0.5rem; overflow-x: auto; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0;">
+        <button class="btn btn-outline profile-tab-btn active" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('basic', this)">Details</button>
+        <button class="btn btn-outline profile-tab-btn" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('visits', this)">Visits</button>
+        <button class="btn btn-outline profile-tab-btn" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('diagnoses', this)">Diagnoses</button>
+        <button class="btn btn-outline profile-tab-btn" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('prescriptions', this)">Prescriptions</button>
+        <button class="btn btn-outline profile-tab-btn" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('lab', this)">Lab / X-Ray / MRI</button>
+        <button class="btn btn-outline profile-tab-btn" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('allergies', this)">Allergies/Chronic</button>
+        <button class="btn btn-outline profile-tab-btn" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('vaccines', this)">Vaccines</button>
+        <button class="btn btn-outline profile-tab-btn" style="padding: 0.35rem 0.75rem; font-size: 0.78rem;" onclick="switchProfileTab('docs', this)">Documents</button>
+      </div>
+
+      <!-- Tab Content Area inside Modal -->
+      <div id="profileTabContent" style="max-height: 480px; overflow-y: auto; padding: 0.5rem;">
+        <!-- Dynamic content injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Preview Modal -->
+  <div class="modal-overlay" id="invoicePreviewModal">
+    <div class="modal-box" style="max-width: 750px; padding: 2rem;">
+      <button class="modal-close-btn" onclick="closeInvoicePreviewModal()"><i class="fa-solid fa-xmark"></i></button>
+      
+      <!-- Printable Invoice Sheet Area -->
+      <div id="printableInvoiceSheet" style="background: white; border: 1px solid #cbd5e1; padding: 2rem; border-radius: var(--radius-sm); font-family: 'Plus Jakarta Sans', sans-serif;">
+        <!-- Dynamic Invoice Breakdown Injected Here -->
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: flex-end;">
+        <button class="btn btn-primary" onclick="printInvoiceSheet()"><i class="fa-solid fa-print"></i> Print Invoice</button>
+        <button class="btn btn-outline" onclick="closeInvoicePreviewModal()">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toast">
+    <i class="fa-solid fa-circle-check" style="color: #4ade80; font-size: 1.3rem;"></i>
+    <span id="toastMsg">Action completed successfully!</span>
+  </div>
+
+  <!-- Firebase Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <script src="admin.js"></script>
+</body>
+</html>
